@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر كيرو | قطع غيار موتوسيكلات</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, Tahoma, sans-serif
+        }
+
+        body {
+            margin: 0;
+            background: #f4f4f4;
+            color: #111
+        }
+
+        header {
+            background: #111;
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10
+        }
+
+        header b {
+            font-size: 20px
+        }
+
+        header b span {
+            color: #ff6b00
+        }
+
+        header input {
+            width: 55%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 0;
+            outline: none
+        }
+
+        .cats {
+            display: flex;
+            gap: 8px;
+            overflow: auto;
+            padding: 10px 12px
+        }
+
+        .cats button {
+            border: 1px solid #ddd;
+            background: #fff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer
+        }
+
+        .cats button.active {
+            background: #111;
+            color: #fff
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 12px 120px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px #0001
+        }
+
+        .card img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover
+        }
+
+        .card .p {
+            padding: 10px
+        }
+
+        .card h3 {
+            margin: 0 0 4px;
+            font-size: 15px
+        }
+
+        .card small {
+            color: #666
+        }
+
+        .price {
+            color: #e65100;
+            font-weight: 800;
+            margin: 6px 0
+        }
+
+        .add {
+            width: 100%;
+            background: #ff6b00;
+            color: #fff;
+            border: 0;
+            padding: 11px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer
+        }
+
+        .bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #111;
+            color: #fff;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 15
+        }
+
+        .bar button {
+            background: #25D366;
+            border: 0;
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: #0008;
+            display: none;
+            align-items: end;
+            z-index: 20
+        }
+
+        .modal.open {
+            display: flex
+        }
+
+        .sheet {
+            background: #fff;
+            width: 100%;
+            max-height: 90vh;
+            overflow: auto;
+            border-radius: 18px 18px 0 0;
+            padding: 16px
+        }
+
+        .sheet input,
+        .sheet textarea {
+            width: 100%;
+            padding: 11px;
+            margin: 6px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px
+        }
+
+        .row button {
+            background: #eee;
+            border: 0;
+            padding: 4px 10px;
+            border-radius: 8px
+        }
+
+        .qty-card {
+            text-align: center
+        }
+
+        .qty-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 14px
+        }
+
+        .qty-card h3 {
+            margin: 12px 0 4px;
+            font-size: 19px
+        }
+
+        .qty-big {
+            width: 100%;
+            padding: 16px;
+            font-size: 28px;
+            font-weight: 800;
+            text-align: center;
+            border: 2px solid #ff6b00;
+            border-radius: 12px;
+            margin: 12px 0;
+            outline: none
+        }
+
+        .quick {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .quick button {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background: #f8f8f8;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer
+        }
+
+        .saved {
+            font-size: 12px;
+            color: #25D366;
+            font-weight: 700
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <b>كيرو <span>MOTO</span></b>
+        <input id="search" placeholder="دور على قطعة غيار..." oninput="render()">
+    </header>
+
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+
+    <div class="bar">
+        <div><b id="cartInfo">السلة: 0 جنيه | 0 منتج</b><br><small>محفوظة حتى لو قفلت الصفحة</small></div>
+        <button onclick="openCart()">راجع طلبك</button>
+    </div>
+
+    <div class="modal" id="qtyModal" onclick="if(event.target==this) closeQty()">
+        <div class="sheet qty-card">
+            <img id="qmImg" src="">
+            <h3 id="qmName"></h3>
+            <div id="qmPrice" class="price" style="font-size:18px"></div>
+            <label style="color:#666;font-size:14px">اكتب العدد اللي انت عايزه:</label>
+            <input class="qty-big" id="qmQty" type="number" value="1" min="1" inputmode="numeric"
+                placeholder="مثلا: 100">
+            <div class="quick">
+                <button onclick="setModalQty(1)">1</button>
+                <button onclick="setModalQty(10)">10</button>
+                <button onclick="setModalQty(50)">50</button>
+                <button onclick="setModalQty(100)">100</button>
+            </div>
+            <button class="add" style="font-size:17px;padding:14px" onclick="confirmAdd()">تأكيد - أضف للسلة 🛒</button>
+            <button class="add" style="background:#eee;color:#111;margin-top:8px" onclick="closeQty()">إلغاء</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal" onclick="if(event.target==this) closeCart()">
+        <div class="sheet">
+            <h3>سلة الطلبات 🛒</h3>
+            <div id="cartItems"></div>
+            <p class="saved" id="savedMsg" style="display:none">✅ بياناتك محفوظة، مش هتحتاج تكتبها تاني</p>
+            <input id="name" placeholder="اسمك" oninput="saveCustomer()">
+            <input id="phone" placeholder="رقم موبايلك" oninput="saveCustomer()">
+            <textarea id="address" placeholder="العنوان بالتفصيل" oninput="saveCustomer()"></textarea>
+            <input id="coupon" placeholder="كود خصم ( جرب KERO10 )">
+            <h3 id="total">الإجمالي: 0 جنيه</h3>
+            <button class="add" style="background:#25D366" onclick="sendWhats()">اطلب عبر واتساب ✅</button>
+            <button class="add" style="background:#eee;color:#111;margin-top:8px" onclick="clearCart()">مسح
+                السلة</button>
+            <button class="add" style="background:#111;margin-top:8px" onclick="closeCart()">قفل</button>
+        </div>
+    </div>
+
+    <script>
+        const WA_NUMBER = "201555838228";
+
+        const products = [
+            { id: 1, code: "BRK-101", name: "تيل فرامل أمامي", cat: "فرامل", price: 150, img: "https://picsum.photos/seed/brk101/400/300" },
+            { id: 2, code: "OIL-201", name: "زيت موتوسيكل 1 لتر", cat: "زيوت", price: 220, img: "https://picsum.photos/seed/oil201/400/300" },
+            { id: 3, code: "FLT-301", name: "فلتر هواء", cat: "فلاتر", price: 90, img: "https://picsum.photos/seed/flt301/400/300" },
+            { id: 4, code: "PLG-401", name: "بوجيه NGK", cat: "كهرباء", price: 85, img: "https://picsum.photos/seed/plg401/400/300" },
+            { id: 5, code: "CHN-501", name: "جنزير + ترسين", cat: "جنزير", price: 450, img: "https://picsum.photos/seed/chn501/400/300" },
+            { id: 6, code: "BAT-601", name: "بطارية 12 فولت", cat: "كهرباء", price: 850, img: "https://picsum.photos/seed/bat601/400/300" },
+            { id: 7, code: "TR-701", name: "كاوتش خلفي", cat: "كاوتش", price: 1100, img: "https://picsum.photos/seed/tr701/400/300" },
+            { id: 8, code: "LMP-801", name: "فانوس أمامي LED", cat: "كهرباء", price: 380, img: "https://picsum.photos/seed/lmp801/400/300" },
+        ];
+
+        let cart = JSON.parse(localStorage.getItem('kero_cart') || '[]');
+        let activeCat = "الكل";
+        let selectedId = null;
+
+        function normalize(text) {
+            return (text || "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[ًٌٍَُِّْ]/g, "").toLowerCase().trim();
+        }
+
+        // --- حفظ بيانات العميل ---
+        function saveCustomer() {
+            let data = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            };
+            localStorage.setItem('kero_customer', JSON.stringify(data));
+        }
+        function loadCustomer() {
+            let data = JSON.parse(localStorage.getItem('kero_customer') || '{}');
+            if (data.name) document.getElementById('name').value = data.name;
+            if (data.phone) document.getElementById('phone').value = data.phone;
+            if (data.address) document.getElementById('address').value = data.address;
+            if (data.name || data.phone) document.getElementById('savedMsg').style.display = 'block';
+            else document.getElementById('savedMsg').style.display = 'none';
+        }
+
+        function saveCart() { localStorage.setItem('kero_cart', JSON.stringify(cart)); updateBar(); }
+        function updateBar() {
+            let count = cart.reduce((a, c) => a + c.qty, 0);
+            let total = cart.reduce((a, c) => a + c.qty * c.price, 0);
+            document.getElementById('cartInfo').textContent = `السلة: ${total} جنيه | ${count} منتج`;
+        }
+        function renderCats() {
+            let cats = ["الكل", ...new Set(products.map(p => p.cat))];
+            document.getElementById('cats').innerHTML = cats.map(c => `<button class="${c == activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join('');
+        }
+        function setCat(c) { activeCat = c; renderCats(); render(); }
+        function render() {
+            let q = normalize(document.getElementById('search').value);
+            let list = products.filter(p => (activeCat == "الكل" || p.cat == activeCat) && (q == "" || normalize(p.name).includes(q) || normalize(p.code).includes(q) || normalize(p.cat).includes(q)));
+            document.getElementById('grid').innerHTML = list.map(p => `
+    <div class="card">
+      <img src="${p.img}">
+      <div class="p">
+        <h3>${p.name}</h3><small>${p.code} | ${p.cat}</small>
+        <div class="price">${p.price} جنيه</div>
+        <button class="add" onclick="openQty(${p.id})">أضف للسلة 🛒</button>
+      </div>
+    </div>`).join('') || '<p style="padding:20px">مفيش نتيجة</p>';
+        }
+        function openQty(id) {
+            selectedId = id;
+            let p = products.find(x => x.id == id);
+            document.getElementById('qmImg').src = p.img;
+            document.getElementById('qmName').textContent = p.name + " - " + p.code;
+            document.getElementById('qmPrice').textContent = p.price + " جنيه للقطعة";
+            document.getElementById('qmQty').value = 1;
+            document.getElementById('qtyModal').classList.add('open');
+            setTimeout(() => document.getElementById('qmQty').focus(), 100);
+        }
+        function setModalQty(v) { document.getElementById('qmQty').value = v; }
+        function closeQty() { document.getElementById('qtyModal').classList.remove('open'); }
+        function confirmAdd() {
+            let q = parseInt(document.getElementById('qmQty').value) || 1;
+            if (q < 1) q = 1;
+            let p = products.find(x => x.id == selectedId);
+            let ex = cart.find(x => x.id == selectedId);
+            if (ex) ex.qty += q; else cart.push({ id: p.id, code: p.code, name: p.name, price: p.price, qty: q });
+            saveCart();
+            closeQty();
+            alert(`اتضاف ${p.name} × ${q}`);
+        }
+        function openCart() {
+            loadCustomer();
+            let box = document.getElementById('cartItems');
+            if (cart.length == 0) box.innerHTML = '<p>السلة فاضية</p>';
+            else box.innerHTML = cart.map((c, i) => `<div class="row"><span><b>${c.code}</b> - ${c.name} × ${c.qty} = ${c.qty * c.price} ج</span><span><button onclick="changeQty(${i},-1)">-</button> <button onclick="changeQty(${i},1)">+</button> <button onclick="removeItem(${i})">🗑️</button></span></div>`).join('');
+            let total = cart.reduce((a, c) => a + c.qty * c.price, 0);
+            let coupon = document.getElementById('coupon').value.trim().toUpperCase();
+            if (coupon == "KERO10") total = Math.round(total * 0.9);
+            document.getElementById('total').textContent = `الإجمالي: ${total} جنيه`;
+            document.getElementById('modal').classList.add('open');
+        }
+        function changeQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i, 1); saveCart(); openCart(); }
+        function removeItem(i) { cart.splice(i, 1); saveCart(); openCart(); }
+        function clearCart() { cart = []; saveCart(); openCart(); }
+        function closeCart() { document.getElementById('modal').classList.remove('open'); }
+
+        function sendWhats() {
+            if (cart.length == 0) return alert("السلة فاضية");
+            saveCustomer();
+            let name = document.getElementById('name').value || "بدون اسم";
+            let phone = document.getElementById('phone').value || "بدون رقم";
+            let address = document.getElementById('address').value || "بدون عنوان";
+            let total = cart.reduce((a, c) => a + c.qty * c.price, 0);
+            let coupon = document.getElementById('coupon').value.trim().toUpperCase();
+            let discount = 0;
+            if (coupon == "KERO10") { discount = Math.round(total * 0.1); total -= discount; }
+
+            let msg = "طلب جديد من متجر كيرو 🏍️";
+            msg += "\n\n";
+            msg += "الاسم: " + name;
+            msg += "\n\n";
+            msg += "رقم الموبايل: " + phone;
+            msg += "\n\n";
+            msg += "العنوان: " + address;
+            msg += "\n\n";
+            msg += "----------------";
+            msg += "\n\n";
+            msg += "المنتجات:";
+            msg += "\n\n";
+            cart.forEach(item => {
+                msg += "الكود: " + (item.code || item.id);
+                msg += "\n";
+                msg += "المنتج: " + item.name + " × " + item.qty + " = " + (item.qty * item.price) + " جنيه";
+                msg += "\n\n";
+            });
+            if (discount > 0) { msg += "الخصم: -" + discount + " جنيه"; msg += "\n\n"; }
+            msg += "الإجمالي النهائي: " + total + " جنيه";
+            msg += "\n\n";
+            msg += "شكرا ليك ❤️";
+            window.open("https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+        }
+
+        renderCats(); render(); updateBar(); loadCustomer();
+    </script>
+</body>
+
+</html>
